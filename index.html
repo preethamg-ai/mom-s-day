@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You, Mom</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff758c;
+            --secondary: #ff7eb3;
+            --glass: rgba(255, 255, 255, 0.2);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            background: #000;
+        }
+
+        /* Animated Gradient Background */
+        .bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, #ff758c, #ff7eb3, #764ba2, #667eea);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            display: flex; width: 300vw; height: 100vh;
+            transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .page {
+            width: 100vw; height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; color: white;
+            padding: 20px; box-sizing: border-box;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 40px 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            width: 85%; max-width: 400px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; font-size: 3.5rem; margin: 10px 0; }
+        p { font-size: 1.1rem; line-height: 1.6; font-weight: 300; }
+
+        .btn {
+            margin-top: 30px; padding: 15px 40px;
+            border-radius: 50px; border: none;
+            background: #fff; color: var(--primary);
+            font-weight: 600; cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Floating Heart Decoration */
+        .decor-heart {
+            font-size: 50px; margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px white);
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<div class="container" id="mainSlider">
+    <section class="page">
+        <div class="glass-card">
+            <div class="decor-heart">💖</div>
+            <h1>Hey Mom...</h1>
+            <p>I have a special message just for you. Please turn your volume up.</p>
+            <button class="btn" onclick="nextPage(1); playTune();">Open My Heart</button>
+        </div>
+    </section>
+
+    <section class="page">
+        <div class="glass-card">
+            <h1>The Best</h1>
+            <p>Of all the gifts that life has to offer, a loving mother is the greatest of them all.</p>
+            <p style="font-style: italic;">"You are my first friend, my best friend, and my forever friend."</p>
+            <button class="btn" onclick="nextPage(2)">One More Thing...</button>
+        </div>
+    </section>
+
+    <section class="page">
+        <div class="glass-card">
+            <h1>Happy Mother's Day</h1>
+            <p>Thank you for being the heart of our home, Sir's guiding light, and my world.</p>
+            <div style="font-size: 40px; margin-top: 15px;">💐✨🧸</div>
+            <button class="btn" onclick="celebrate()">I Love You!</button>
+        </div>
+    </section>
+</div>
+
+<script>
+    let currentPos = 0;
+    const slider = document.getElementById('mainSlider');
+
+    function nextPage(pageIndex) {
+        currentPos -= 100;
+        slider.style.transform = `translateX(${currentPos}vw)`;
+    }
+
+    function celebrate() {
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#ffffff', '#ff758c', '#ff7eb3']
+        });
+    }
+
+    // AI Generated Music Tune (Web Audio API)
+    function playTune() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContext();
+        const notes = [
+            {f: 261.63, d: 0.5}, {f: 329.63, d: 0.5}, {f: 392.00, d: 0.5}, {f: 523.25, d: 1.0},
+            {f: 440.00, d: 0.5}, {f: 349.23, d: 0.5}, {f: 523.25, d: 1.0}
+        ];
+        
+        let time = ctx.currentTime;
+
+        notes.forEach(note => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(note.f, time);
+            gain.gain.setValueAtTime(0.1, time);
+            gain.gain.exponentialRampToValueAtTime(0.0001, time + note.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(time);
+            osc.stop(time + note.d);
+            time += note.d;
+        });
+    }
+</script>
+</body>
+</html>
